@@ -11,12 +11,12 @@ public record RegistrationRequest(
     @NotNull LocalDate registrationDate,
     @NotNull RegistrationStatus registrationStatus,
     @Size(max = 16383) String sessionSelection) {
-    void apply(Registration item) {
-        item.attendeeName = attendeeName;
-        item.attendeeEmail = attendeeEmail;
-        item.phone = phone;
-        item.registrationDate = registrationDate;
-        item.registrationStatus = registrationStatus;
-        item.sessionSelection = sessionSelection;
-    }
+  void apply(Registration item) {
+    item.attendeeName = attendeeName;
+    item.attendeeEmail = attendeeEmail;
+    item.phone = phone;
+    item.registrationDate = registrationDate;
+    item.registrationStatus = registrationStatus;
+    item.sessionSelection = sessionSelection;
+  }
 }

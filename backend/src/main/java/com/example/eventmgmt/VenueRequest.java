@@ -10,12 +10,12 @@ public record VenueRequest(
     @NotBlank @Size(max = 100) String city,
     @NotNull @Positive Integer capacity,
     @Size(max = 16383) String facilities) {
-    void apply(Venue item) {
-        item.venueCode = venueCode;
-        item.venueName = venueName;
-        item.address = address;
-        item.city = city;
-        item.capacity = capacity;
-        item.facilities = facilities;
-    }
+  void apply(Venue item) {
+    item.venueCode = venueCode;
+    item.venueName = venueName;
+    item.address = address;
+    item.city = city;
+    item.capacity = capacity;
+    item.facilities = facilities;
+  }
 }

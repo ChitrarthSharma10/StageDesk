@@ -11,10 +11,10 @@ public record SessionRequest(
     @NotNull LocalDateTime startDateTime,
     @NotNull LocalDateTime endDateTime,
     @NotNull @Positive Integer sessionCapacity) {
-    void apply(Session item) {
-        item.sessionTitle = sessionTitle;
-        item.startDateTime = startDateTime;
-        item.endDateTime = endDateTime;
-        item.sessionCapacity = sessionCapacity;
-    }
+  void apply(Session item) {
+    item.sessionTitle = sessionTitle;
+    item.startDateTime = startDateTime;
+    item.endDateTime = endDateTime;
+    item.sessionCapacity = sessionCapacity;
+  }
 }

@@ -1,7 +1,7 @@
 package com.example.eventmgmt;
 
 class ResourceNotFoundException extends RuntimeException {
-    ResourceNotFoundException(String message) {
-        super(message);
-    }
+  ResourceNotFoundException(String message) {
+    super(message);
+  }
 }

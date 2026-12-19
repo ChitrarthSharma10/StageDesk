@@ -12,7 +12,16 @@ public record RegistrationResponse(
     LocalDate registrationDate,
     RegistrationStatus registrationStatus,
     String sessionSelection) {
-    static RegistrationResponse from(Registration item) {
-        return new RegistrationResponse(item.registrationId, item.event.eventId, item.event.eventName, item.attendeeName, item.attendeeEmail, item.phone, item.registrationDate, item.registrationStatus, item.sessionSelection);
-    }
+  static RegistrationResponse from(Registration item) {
+    return new RegistrationResponse(
+        item.registrationId,
+        item.event.eventId,
+        item.event.eventName,
+        item.attendeeName,
+        item.attendeeEmail,
+        item.phone,
+        item.registrationDate,
+        item.registrationStatus,
+        item.sessionSelection);
+  }
 }

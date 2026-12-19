@@ -9,7 +9,13 @@ public record SpeakerResponse(
     String email,
     String phone,
     String expertise) {
-    static SpeakerResponse from(Speaker item) {
-        return new SpeakerResponse(item.speakerId, item.speakerName, item.organisation, item.email, item.phone, item.expertise);
-    }
+  static SpeakerResponse from(Speaker item) {
+    return new SpeakerResponse(
+        item.speakerId,
+        item.speakerName,
+        item.organisation,
+        item.email,
+        item.phone,
+        item.expertise);
+  }
 }

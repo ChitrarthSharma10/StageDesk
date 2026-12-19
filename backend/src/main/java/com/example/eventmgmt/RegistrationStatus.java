@@ -1,3 +1,6 @@
 package com.example.eventmgmt;
 
-public enum RegistrationStatus { REGISTERED, CANCELLED }
+public enum RegistrationStatus {
+  REGISTERED,
+  CANCELLED
+}
