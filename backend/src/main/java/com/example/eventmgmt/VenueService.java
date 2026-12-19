@@ -30,6 +30,10 @@ class VenueService extends CrudService<Venue, VenueRequest, VenueResponse> {
 
   @Override
   void apply(Venue item, VenueRequest q) {
+    reject(
+        venues.existsByVenueCodeAndVenueIdNot(
+            q.venueCode(), item.venueId == null ? 0 : item.venueId),
+        "Duplicate venueCode");
     if (item.venueId != null)
       reject(
           sessions.existsByVenueAndSessionCapacityGreaterThan(item, q.capacity()),

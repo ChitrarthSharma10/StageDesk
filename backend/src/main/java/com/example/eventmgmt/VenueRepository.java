@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 
 interface VenueRepository extends BaseRepository<Venue> {
+  boolean existsByVenueCodeAndVenueIdNot(String value, Integer excluded);
+
   @Query(
       """
 select x from Venue x where
