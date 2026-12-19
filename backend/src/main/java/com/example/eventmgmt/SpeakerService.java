@@ -30,6 +30,10 @@ class SpeakerService extends CrudService<Speaker, SpeakerRequest, SpeakerRespons
 
   @Override
   void apply(Speaker item, SpeakerRequest q) {
+    reject(
+        speakers.existsByEmailAndSpeakerIdNot(
+            q.email(), item.speakerId == null ? 0 : item.speakerId),
+        "Duplicate email");
 
     q.apply(item);
   }
