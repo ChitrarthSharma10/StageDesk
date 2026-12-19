@@ -1,0 +1,29 @@
+.sd-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1100;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--sd-ink);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.sd-main {
+  min-height: calc(100vh - var(--sd-nav-height) - 72px);
+}
+
+.sd-footer {
+  border-top: 1px solid var(--sd-border);
+  padding-block: 1.4rem;
+}
+
+.sd-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
