@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 
 interface EventRepository extends BaseRepository<Event> {
+  boolean existsByEventCodeAndEventIdNot(String value, Integer excluded);
+
   @Query(
       """
 select x from Event x where

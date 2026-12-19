@@ -37,6 +37,10 @@ class EventService extends CrudService<Event, EventRequest, EventResponse> {
 
   @Override
   void apply(Event item, EventRequest q) {
+    reject(
+        events.existsByEventCodeAndEventIdNot(
+            q.eventCode(), item.eventId == null ? 0 : item.eventId),
+        "Duplicate eventCode");
     reject(q.endDate().isBefore(q.startDate()), "Event ends before it starts");
     if (item.eventId != null) {
       reject(count(item) > q.eventCapacity(), "Capacity below active registrations");
