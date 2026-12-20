@@ -31,3 +31,10 @@ All five collections accept GET and POST. Append `/{id}` for GET, PUT and DELETE
 GET `/api/dashboard` includes counts and up to five draft or published events starting today or later by the server calendar. Dates use YYYY-MM-DD. Session times are local ISO date-times at whole-second precision. The date filter matches the session start. Registration dates come from the client. Session selection is optional free text.
 
 See the [curl checklist](docs/backend-verification.md) for sample payloads and expected HTTP responses.
+
+## Team
+
+| Name | USN |
+| --- | --- |
+| Chitrarth Sharma | 1BM25AI043 |
+| Rajni Raman Tiwari | 1BM25AI204 |

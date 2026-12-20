@@ -134,6 +134,60 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           </div>
         </div>
 
+        <!-- Chart cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-lg-7">
+            <div class="sd-chart-card sd-stone">
+              <div class="sd-chart-head">
+                <div>
+                  <div class="sd-chart-title">Seats filled by upcoming event</div>
+                  <div class="sd-chart-sub">Active registrations against capacity</div>
+                </div>
+              </div>
+              @if (data.upcomingEvents.length === 0) {
+                <div class="sd-chart-empty">No upcoming events to chart yet.</div>
+              } @else {
+                <div class="sd-bars" role="img" aria-label="Seats filled per upcoming event">
+                  @for (ev of data.upcomingEvents.slice(0, 8); track ev.eventId) {
+                    <a [routerLink]="['/events', ev.eventId]" class="sd-bar-col" [attr.title]="ev.eventName + ': ' + ev.registeredCount + ' / ' + ev.eventCapacity">
+                      <span class="sd-bar-value tabular-nums">{{ capacityPct(ev) }}%</span>
+                      <span class="sd-bar-track">
+                        <span class="sd-bar-fill" [style.height.%]="capacityPct(ev)"></span>
+                      </span>
+                      <span class="sd-bar-label">{{ ev.eventCode }}</span>
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="sd-chart-card sd-stone">
+              <div class="sd-chart-head">
+                <div>
+                  <div class="sd-chart-title">Events by status</div>
+                  <div class="sd-chart-sub">{{ data.totalEvents }} events in total</div>
+                </div>
+              </div>
+              <div class="sd-split-list">
+                @for (status of statuses; track status) {
+                  <div class="sd-split-row">
+                    <div class="sd-split-name">
+                      <span>{{ status }}</span>
+                      <span class="tabular-nums sd-muted">{{ data.countsByStatus[status] ?? 0 }}</span>
+                    </div>
+                    <div class="sd-meter-track">
+                      <div class="sd-meter-fill" [style.width.%]="statusPct(data, status)"></div>
+                    </div>
+                    <span class="sd-split-pct tabular-nums">{{ statusPct(data, status) }}%</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Event Status Distribution Bar -->
         <div class="sd-status-strip mb-5">
           <span class="sd-eyebrow me-2">Events by Status</span>
@@ -406,6 +460,106 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         font-weight: 600;
       }
 
+      .sd-chart-card {
+        padding: 1.25rem 1.4rem;
+        height: 100%;
+      }
+      .sd-chart-title {
+        font-family: var(--sd-font-display);
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+      }
+      .sd-chart-sub {
+        font-size: 0.78rem;
+        color: var(--sd-ink-muted);
+      }
+      .sd-chart-head {
+        margin-bottom: 1rem;
+      }
+      .sd-chart-empty {
+        padding: 2rem 0;
+        text-align: center;
+        color: var(--sd-ink-muted);
+        font-size: 0.875rem;
+      }
+      .sd-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.75rem;
+        height: 190px;
+      }
+      .sd-bar-col {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none;
+        color: var(--sd-ink);
+      }
+      .sd-bar-value {
+        font-size: 0.72rem;
+        color: var(--sd-ink-muted);
+      }
+      .sd-bar-track {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+        background: #e9eff1;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .sd-bar-fill {
+        display: block;
+        width: 100%;
+        min-height: 4px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #2f7e96, #0a4a62);
+        transition: height 320ms var(--sd-ease);
+      }
+      .sd-bar-col:hover .sd-bar-fill {
+        background: repeating-linear-gradient(135deg, #0a4a62 0 3px, #2f7e96 3px 6px);
+      }
+      .sd-bar-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--sd-ink-secondary);
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sd-split-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      .sd-split-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.3rem 0.75rem;
+        align-items: center;
+      }
+      .sd-split-name {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        grid-column: 1 / -1;
+      }
+      .sd-split-pct {
+        font-size: 0.78rem;
+        color: var(--sd-ink-muted);
+        min-width: 2.5rem;
+        text-align: right;
+      }
+
       .sd-code-tag {
         font-size: 0.72rem;
         font-weight: 700;
@@ -460,6 +614,11 @@ export class DashboardComponent implements OnInit {
     const upcoming = list.filter((s) => extractLocalDate(s.startDateTime) >= today);
     return upcoming.length > 0 ? upcoming : list;
   });
+
+  statusPct(data: DashboardResponse, status: EventStatus): number {
+    const total = data.totalEvents;
+    return total > 0 ? Math.round(((data.countsByStatus[status] ?? 0) / total) * 100) : 0;
+  }
 
   readonly formatDateRange = formatDateRange;
   readonly formatDisplayDate = formatDisplayDate;
