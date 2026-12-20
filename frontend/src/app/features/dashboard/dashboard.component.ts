@@ -40,16 +40,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   ],
   template: `
     <section class="sd-container sd-page">
-      <div class="sd-page-header">
-        <div>
-          <div class="sd-eyebrow mb-2">Operations Overview</div>
-          <h1 class="sd-page-title">StageDesk</h1>
-          <p class="sd-page-subtitle">
-            Live venue inventory, session schedules, and attendee registration capacity across your events.
-          </p>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2">
+      <div class="sd-hero">
+        <div class="sd-eyebrow mb-2">Operations Overview</div>
+        <h1 class="sd-hero__title">StageDesk</h1>
+        <p class="sd-hero__subtitle">
+          Live venue inventory, session schedules, and attendee registration capacity across your events.
+        </p>
+        <div class="sd-hero__actions">
+          <a routerLink="/events/new" class="sd-btn sd-btn-primary" (click)="haptic.tick()">
+            <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">add</span>
+            <span>Create Event</span>
+          </a>
           <a routerLink="/sessions/new" class="sd-btn sd-btn-secondary" (click)="haptic.tick()">
             <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">schedule</span>
             <span>Schedule Session</span>
@@ -57,10 +58,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <a routerLink="/registrations/new" class="sd-btn sd-btn-secondary" (click)="haptic.tick()">
             <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">person_add</span>
             <span>Register Attendee</span>
-          </a>
-          <a routerLink="/events/new" class="sd-btn sd-btn-primary" (click)="haptic.tick()">
-            <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">add</span>
-            <span>Create Event</span>
           </a>
         </div>
       </div>

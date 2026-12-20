@@ -146,7 +146,8 @@ interface NavItem {
         width: 30px;
         height: 30px;
         border-radius: 9px;
-        background: var(--sd-ink);
+        background: var(--sd-brand-gradient);
+        box-shadow: 0 4px 12px rgba(15, 95, 122, 0.35);
         color: #ffffff;
         font-family: var(--sd-font-display);
         font-weight: 700;
@@ -189,8 +190,8 @@ interface NavItem {
       }
 
       .sd-nav-link--active {
-        color: var(--sd-ink);
-        background: var(--sd-surface);
+        color: var(--sd-brand-deep);
+        background: var(--sd-brand-soft-2);
         font-weight: 600;
       }
 
@@ -222,7 +223,8 @@ interface NavItem {
       }
 
       .sd-mobile-link--active {
-        background: var(--sd-surface);
+        color: var(--sd-brand-deep);
+        background: var(--sd-brand-soft-2);
         color: var(--sd-ink);
         font-weight: 600;
       }
