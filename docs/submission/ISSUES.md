@@ -9,8 +9,8 @@ Facts found while reading the code against the project template. Nothing here wa
 | M1 | `/docs/requirements.pdf` | Not in the repository. The template used is `StageDesk skill lab project report.pdf` from the preparer's Downloads folder. Its structure and wording were used as the source of truth. |
 | M2 | Template sections | That PDF has 9 sections. The request asked for a Section 10 (final checklist). Section 10 was added after Section 9 and is not part of the template. |
 | M3 | `/docs/student-details.txt` | Missing. Group / team / batch name, course / lab / batch and submission date are placeholders in the report. The team member names and IDs come from the template's Section 1 (Ananya Sharma 1BM25AI205, Chitrarth Sharma 1BM25AI043, Rajni Raman Tiwari 1BM25AI204). |
-| M4 | `/docs/screenshots/` | Missing, so all 8 screenshots are placeholders in the report. |
-| M5 | Executed API and UI tests | MySQL was not installed on the preparation machine, so no API or UI test was run. Maven was downloaded to a temporary folder to run the 12 unit tests, which passed. See TEST_CASES.md. |
+| M4 | `/docs/screenshots/` | Missing at the start. Screenshots 1 to 6 were then captured from the running app and GitHub (headless Chrome driven by a script, real pages and real data). Screenshots 7 (Postman) and 8 (MySQL Workbench) are still missing. |
+| M5 | Executed tests | MySQL 26.10 (Homebrew) was installed locally, `schema.sql` and `data.sql` were loaded, and the real backend was run. The Postman collection was run with Newman (47 requests, 64 assertions, 0 failed) and all 61 test rows were run through the API (61 pass). The 12 unit tests pass. The UI was exercised only for the venue create, read, update and delete flow. |
 | M6 | MySQL Workbench ER export | The template asks for an export from MySQL Workbench. That needs the database and the tool. A diagram rendered from the Mermaid source (derived from `schema.sql`) with mermaid-cli is provided instead. |
 | M7 | Dashboard charts | The two chart cards (seats filled, events by status) exist only on the branch `design/restyle`. They are not on `main`, so the report does not describe them. |
 
