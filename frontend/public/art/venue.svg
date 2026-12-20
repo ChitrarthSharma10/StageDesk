@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+  <defs>
+    <pattern id="glass" width="17" height="27" patternUnits="userSpaceOnUse">
+      <rect width="17" height="27" fill="#195164"/>
+      <path d="M1 1h14v25H1z" fill="#409098"/>
+      <path d="M1 1h14v6L1 20z" fill="#80cbc1"/>
+    </pattern>
+    <pattern id="fins" width="10" height="12" patternUnits="userSpaceOnUse">
+      <rect width="10" height="12" fill="#bd7754"/>
+      <rect width="5" height="12" fill="#ffcd91"/>
+    </pattern>
+    <g id="tree">
+      <ellipse cy="-28" rx="12" ry="27" fill="#167376"/>
+      <path d="M0 0V-40M0-17L-8-28M0-26L6-33" stroke="#0b4051" stroke-width="2" fill="none"/>
+    </g>
+  </defs>
+  <circle cx="110" cy="73" r="40" fill="#fff1be"/>
+  <path fill="#fff" opacity=".65" d="M5 61h90q-6-10-21-7-15-22-32 0-21-4-37 7M276 42h107q-6-10-28-5-14-24-38-3-28-3-41 8"/>
+  <path fill="#78b6b7" d="M0 92q44-36 130 5T400 74v106H0"/>
+  <path fill="#3d9198" d="M0 122L116 85l125 39 159-32v76H0"/>
+  <path fill="#17475a" d="M34 155V98l100-26 123 23 107-15v75z"/>
+  <path fill="url(#glass)" d="M42 151v-45l89-22v67zm245-51 67-10v61h-67z"/>
+  <path fill="#ffe1b2" d="M27 97l107-30 67 9-174 31z"/>
+  <path fill="#fff0cf" d="M125 155V76l112-48v127z"/>
+  <path fill="url(#fins)" d="M237 28l79 41v86h-79z"/>
+  <path fill="#f2b881" d="M137 86l88-38v107h-88z"/>
+  <path fill="url(#glass)" d="M142 94l83-35v91h-83z"/>
+  <path fill="#0b4051" d="M106 109h151l32 7H111z"/>
+  <path fill="#fff1d4" d="M106 103h153v7H106zM115 110h7v45h-7zm132 0h7v45h-7z"/>
+  <path fill="#d68455" d="M259 103l30 9v5l-30-7z"/>
+  <path fill="#103e50" d="M0 154h400v26H0z"/>
+  <path fill="#ffe1b2" d="M115 154h140l22 26H81z"/>
+  <path stroke="#c48664" stroke-width="3" d="M109 159h149m-159 7h166m-177 8h185"/>
+  <use href="#tree" x="25" y="157"/><use href="#tree" x="65" y="162"/>
+  <use href="#tree" x="338" y="155"/><use href="#tree" x="364" y="159"/>
+  <path fill="#126368" d="M0 166q20-30 46-6 38-23 50 20H0zm400-16q-16-8-34 14-34-33-67 16h101z"/>
+</svg>

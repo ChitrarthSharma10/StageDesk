@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+  <defs>
+    <pattern id="arcade" width="48" height="97" patternUnits="userSpaceOnUse" y="60">
+      <rect width="48" height="97" fill="#ffdda6"/>
+      <path d="M4 97V28a20 20 0 0 1 40 0v69" fill="#c88265"/>
+      <path d="M9 97V32a17 17 0 0 1 34 0v65" fill="#1a506c"/>
+      <path d="M14 97V36a14 14 0 0 1 28 0v61" fill="#438eac"/>
+      <path d="M14 87V66l28-28v21z" fill="#8acadd"/>
+      <path d="M14 45h30M28 20v80" stroke="#1a506c" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <circle cx="293" cy="63" r="42" fill="#fff2be"/>
+  <path d="M0 89L72 74l35 10 42-18 31 6 53-21 103 46 64-32v120H0" fill="#7da1be"/>
+  <path d="M0 99L84 86l30 20 107-29 53 23 126-15v95H0" fill="#497699"/>
+  <path d="M144 75a48 48 0 1 1 96 0" fill="#184162"/>
+  <path d="M153 65q8-38 40-38-21 6-21 38m8 0q0-33 13-38l5 38" fill="#38859f"/>
+  <path d="M0 87h400v64H0" fill="#153858"/>
+  <path d="M48 60h288v95H48z" fill="url(#arcade)"/>
+  <path d="M40 53h304v7H40z" fill="#fff0ce"/>
+  <path d="M40 60h304l-8 5H48z" fill="#b96859"/>
+  <path d="M0 151h400v29H0" fill="#193951"/>
+  <path d="M48 150h288l29 30H19z" fill="#f9b278"/>
+  <path stroke="#ffdfac" stroke-width="5" d="M42 155h300M34 164h316M25 174h334"/>
+  <path d="M0 117q38-33 53 22 39-5 43 41H0M400 112q-29-26-41 28-35-6-40 40h81" fill="#165764"/>
+</svg>
