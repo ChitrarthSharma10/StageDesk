@@ -1,3 +1,4 @@
+import { EventCardComponent } from '../../shared/components/event-card.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -5,7 +6,6 @@ import { catchError } from 'rxjs/operators';
 import {
   DashboardResponse,
   EVENT_STATUSES,
-  EventResponse,
   EventStatus,
   ParsedApiError,
   SessionResponse,
@@ -18,7 +18,6 @@ import { VenueService } from '../../core/services/venue.service';
 import { parseApiError } from '../../core/utils/api-error.util';
 import {
   extractLocalDate,
-  formatDateRange,
   formatDisplayDate,
   formatTimeSlot,
   todayLocalIsoDate,
@@ -32,6 +31,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    EventCardComponent,
     RouterLink,
     StatusBadgeComponent,
     EmptyStateComponent,
@@ -178,35 +178,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           } @else {
             <div class="sd-snap-strip" aria-label="Upcoming events">
               @for (ev of data.upcomingEvents; track ev.eventId) {
-                <article class="sd-editorial-card sd-snap-item">
-                  <div class="sd-editorial-frame">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                      <span class="sd-code-tag">{{ ev.eventCode }}</span>
-                      <app-status-badge [status]="ev.eventStatus" />
-                    </div>
-
-                    <div class="sd-monogram">{{ ev.eventCode }}</div>
-
-                    <div class="sd-card-capacity">
-                      <div class="d-flex justify-content-between align-items-baseline small mb-1">
-                        <span class="sd-muted">Active Seats</span>
-                        <span class="fw-semibold tabular-nums">
-                          {{ ev.registeredCount }} / {{ ev.eventCapacity }}
-                        </span>
-                      </div>
-                      <div class="sd-meter-track">
-                        <div
-                          class="sd-meter-fill"
-                          [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                          [class.sd-meter-fill--warn]="
-                            ev.availableSeats > 0 && capacityPct(ev) >= 80
-                          "
-                          [style.width.%]="capacityPct(ev)"
-                        ></div>
-                      </div>
-                    </div>
-
-                    <div class="sd-card-actions-overlay sd-glass">
+                <app-event-card [event]="ev" class="sd-snap-item">
                       <a
                         [routerLink]="['/events', ev.eventId]"
                         class="sd-btn sd-btn-primary sd-btn-xs flex-grow-1"
@@ -231,26 +203,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                           Register
                         </a>
                       }
-                    </div>
-                  </div>
-
-                  <div class="sd-editorial-meta">
-                    <span class="sd-eyebrow">{{ ev.eventType }}</span>
-                    <a [routerLink]="['/events', ev.eventId]" class="sd-card-title-link">
-                      {{ ev.eventName }}
-                    </a>
-                    <div class="d-flex justify-content-between align-items-center small sd-muted tabular-nums">
-                      <span>{{ formatDateRange(ev.startDate, ev.endDate) }}</span>
-                      <span>
-                        @if (ev.availableSeats <= 0) {
-                          <strong style="color: var(--sd-rose-ink)">Full</strong>
-                        } @else {
-                          {{ ev.availableSeats }} left
-                        }
-                      </span>
-                    </div>
-                  </div>
-                </article>
+                    </app-event-card>
               }
             </div>
           }
@@ -406,34 +359,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         font-weight: 600;
       }
 
-      .sd-code-tag {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        color: var(--sd-ink-secondary);
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid var(--sd-border);
-        padding: 0.18rem 0.52rem;
-        border-radius: 6px;
-      }
-
-      .sd-card-capacity {
-        margin-top: auto;
-      }
-
-      .sd-card-title-link {
-        font-family: var(--sd-font-display);
-        font-size: 1.05rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--sd-ink);
-        text-decoration: none;
-      }
-
-      .sd-card-title-link:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
     `,
   ],
 })
@@ -461,7 +386,6 @@ export class DashboardComponent implements OnInit {
     return upcoming.length > 0 ? upcoming : list;
   });
 
-  readonly formatDateRange = formatDateRange;
   readonly formatDisplayDate = formatDisplayDate;
   readonly formatTimeSlot = formatTimeSlot;
   readonly extractLocalDate = extractLocalDate;
@@ -492,10 +416,4 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  capacityPct(ev: EventResponse): number {
-    if (!ev.eventCapacity || ev.eventCapacity <= 0) {
-      return 0;
-    }
-    return Math.min(100, Math.round((ev.registeredCount / ev.eventCapacity) * 100));
-  }
 }

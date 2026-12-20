@@ -128,14 +128,12 @@ type DirectoryTab = 'venues' | 'speakers';
           <div class="sd-card-grid">
             @for (v of filteredVenues(); track v.venueId) {
               <article class="sd-editorial-card">
-                <div class="sd-editorial-frame">
+                <div class="sd-editorial-frame venue-art" [attr.data-palette]="v.venueId % 5">
+                  <img class="sd-art" [src]="venueArt[(v.venueId - 1) % venueArt.length]" alt="" />
                   <div class="d-flex align-items-center justify-content-between">
                     <span class="sd-code-pill">{{ v.venueCode }}</span>
                     <span class="sd-cap-pill tabular-nums">{{ v.capacity }} seats</span>
                   </div>
-                  <div class="sd-monogram">{{ v.venueCode }}</div>
-                  <div class="small sd-muted text-truncate">{{ v.city }} · {{ v.address }}</div>
-
                   <div class="sd-card-actions-overlay sd-glass">
                     <a [routerLink]="['/venues', v.venueId]" class="sd-btn sd-btn-primary sd-btn-xs flex-grow-1">
                       View
@@ -154,13 +152,20 @@ type DirectoryTab = 'venues' | 'speakers';
                 </div>
 
                 <div class="sd-editorial-meta">
-                  <span class="sd-eyebrow">{{ v.city }}</span>
+                  <span class="sd-eyebrow d-flex align-items-center gap-1">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>{{ v.city }}
+                  </span>
                   <a [routerLink]="['/venues', v.venueId]" class="sd-card-title">
                     {{ v.venueName }}
                   </a>
-                  <span class="small sd-muted text-truncate">
-                    {{ v.facilities || 'Standard room facilities' }}
-                  </span>
+                  <span class="small sd-muted text-truncate">{{ v.address }}</span>
+                  <div class="d-flex gap-1 flex-wrap mt-1">
+                    @for (facility of facilityTags(v.facilities); track $index) {
+                      <span class="sd-info-chip text-truncate">{{ facility }}</span>
+                    }
+                  </div>
                 </div>
               </article>
             }
@@ -187,13 +192,8 @@ type DirectoryTab = 'venues' | 'speakers';
           <div class="sd-card-grid">
             @for (sp of filteredSpeakers(); track sp.speakerId) {
               <article class="sd-editorial-card">
-                <div class="sd-editorial-frame">
-                  <div class="d-flex align-items-center justify-content-between">
-                    <span class="sd-code-pill">{{ sp.organisation || 'Independent' }}</span>
-                  </div>
-                  <div class="sd-monogram">{{ makeMonogram(sp.speakerName) }}</div>
-                  <div class="small sd-muted text-truncate">{{ sp.email }}</div>
-
+                <div class="sd-editorial-frame speaker-art" [attr.data-palette]="sp.speakerId % 5">
+                  <div class="speaker-avatar" aria-hidden="true">{{ makeMonogram(sp.speakerName) }}</div>
                   <div class="sd-card-actions-overlay sd-glass">
                     <a [routerLink]="['/speakers', sp.speakerId]" class="sd-btn sd-btn-primary sd-btn-xs flex-grow-1">
                       View
@@ -211,14 +211,12 @@ type DirectoryTab = 'venues' | 'speakers';
                   </div>
                 </div>
 
-                <div class="sd-editorial-meta">
-                  <span class="sd-eyebrow">{{ sp.expertise || 'General Speaker' }}</span>
-                  <a [routerLink]="['/speakers', sp.speakerId]" class="sd-card-title">
-                    {{ sp.speakerName }}
-                  </a>
-                  <span class="small sd-muted text-truncate">
-                    {{ sp.phone || sp.email }}
-                  </span>
+                <div class="sd-editorial-meta align-items-center text-center">
+                  <a [routerLink]="['/speakers', sp.speakerId]" class="sd-card-title">{{ sp.speakerName }}</a>
+                  @if (sp.organisation) { <span class="small sd-muted">{{ sp.organisation }}</span> }
+                  @if (sp.expertise) { <span class="sd-info-chip text-truncate">{{ sp.expertise }}</span> }
+                  <a class="speaker-email small" [href]="'mailto:' + sp.email">{{ sp.email }}</a>
+                  @if (sp.phone) { <span class="small sd-muted">{{ sp.phone }}</span> }
                 </div>
               </article>
             }
@@ -347,33 +345,36 @@ type DirectoryTab = 'venues' | 'speakers';
         color: var(--sd-ink-secondary);
       }
 
-      .sd-code-pill,
-      .sd-cap-pill {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--sd-ink-secondary);
-        background: rgba(255, 255, 255, 0.88);
-        border: 1px solid var(--sd-border);
-        padding: 0.18rem 0.52rem;
-        border-radius: 6px;
-        max-width: 68%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+      .venue-art { background: linear-gradient(#94d1d7,#ffedc6); }
+      .venue-art .sd-art { object-fit:cover; object-position:center 62%; }
+      [data-palette="2"] { --tone: 20deg; --portrait: #354680; }
+      [data-palette="3"] { --tone: -15deg; --portrait: #93422f; }
+      [data-palette="4"] { --tone: 164deg; --portrait: #774077; }
+      [data-palette="0"] { --tone: 207deg; --portrait: #376646; }
+      .venue-art::before { content:''; position:absolute; inset:0; background:inherit; z-index:-2; }
+      .venue-art::before, .venue-art img { filter:hue-rotate(var(--tone,0deg)); }
+      .speaker-art {
+        --accent: var(--portrait,#075b65);
+        align-items:center;
+        justify-content:center;
+        background: repeating-radial-gradient(ellipse at 0% 120%,transparent 0 8px,#ffffff30 9px 10px,transparent 11px 14px),
+          linear-gradient(120deg,var(--accent), color-mix(in srgb,var(--accent),white 42%));
       }
-
-      .sd-card-title {
-        font-family: var(--sd-font-display);
-        font-size: 1.05rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--sd-ink);
-        text-decoration: none;
+      @media (hover: hover) and (min-width: 601px) {
+        .sd-editorial-card:is(:hover,:focus-within) .speaker-avatar {
+          transform:translateY(-1.25rem) scale(.78);
+        }
       }
-
-      .sd-card-title:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
+      .speaker-avatar {
+        border-radius:50%; width:5.5rem; aspect-ratio:1; display:grid; place-items:center;
+        color:var(--accent); background:white; font:700 2rem var(--sd-font-display);
+        box-shadow:0 0 0 6px #ffffff45,0 0 0 14px #ffffff20,0 10px 24px #0002;
+      }
+      .speaker-email { color:var(--sd-brand); text-decoration:none; }
+      .speaker-email:hover { text-decoration:underline; }
+      .sd-info-chip {
+        border-radius:999px; background:#e6f2f3; color:#145464;
+        padding:.16rem .6rem; font-size:.76rem; font-weight:600; max-width:100%;
       }
     `,
   ],
@@ -386,6 +387,7 @@ export class DirectoryComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly haptic = inject(HapticService);
 
+  readonly venueArt = ['art/venue.svg', 'art/hall.svg', 'art/loft.svg'];
   readonly activeTab = signal<DirectoryTab>('venues');
   readonly drawerOpen = signal(false);
   readonly error = signal<ParsedApiError | null>(null);
@@ -451,6 +453,10 @@ export class DirectoryComponent implements OnInit {
     }
     return this.expertiseFilter().trim() ? 1 : 0;
   });
+
+  facilityTags(value: string | null): string[] {
+    return value?.split(/[,;\n]/).map(tag => tag.trim()).filter(Boolean).slice(0, 3) ?? [];
+  }
 
   ngOnInit(): void {
     const initialTab = this.route.snapshot.queryParamMap.get('tab');

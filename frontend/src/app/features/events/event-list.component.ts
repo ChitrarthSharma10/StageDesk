@@ -1,3 +1,4 @@
+import { EventCardComponent } from '../../shared/components/event-card.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -25,6 +26,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-event-list',
   standalone: true,
   imports: [
+    EventCardComponent,
     RouterLink,
     FilterBarComponent,
     StatusBadgeComponent,
@@ -119,31 +121,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       } @else if (viewMode() === 'cards') {
         <div class="sd-card-grid">
           @for (ev of sortedEvents(); track ev.eventId) {
-            <article class="sd-editorial-card">
-              <div class="sd-editorial-frame">
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                  <span class="sd-code-pill">{{ ev.eventCode }}</span>
-                  <app-status-badge [status]="ev.eventStatus" />
-                </div>
-
-                <div class="sd-monogram">{{ ev.eventCode }}</div>
-
-                <div>
-                  <div class="d-flex justify-content-between small mb-1 tabular-nums">
-                    <span class="sd-muted">Active Seats</span>
-                    <span class="fw-semibold">{{ ev.registeredCount }} / {{ ev.eventCapacity }}</span>
-                  </div>
-                  <div class="sd-meter-track">
-                    <div
-                      class="sd-meter-fill"
-                      [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                      [class.sd-meter-fill--warn]="ev.availableSeats > 0 && occupancyPct(ev) >= 80"
-                      [style.width.%]="occupancyPct(ev)"
-                    ></div>
-                  </div>
-                </div>
-
-                <div class="sd-card-actions-overlay sd-glass">
+            <app-event-card [event]="ev">
                   <a [routerLink]="['/events', ev.eventId]" class="sd-btn sd-btn-primary sd-btn-xs flex-grow-1">
                     View
                   </a>
@@ -166,26 +144,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   >
                     Delete
                   </button>
-                </div>
-              </div>
-
-              <div class="sd-editorial-meta">
-                <span class="sd-eyebrow">{{ ev.eventType }}</span>
-                <a [routerLink]="['/events', ev.eventId]" class="sd-card-title">
-                  {{ ev.eventName }}
-                </a>
-                <div class="d-flex justify-content-between align-items-center small sd-muted tabular-nums">
-                  <span>{{ formatDateRange(ev.startDate, ev.endDate) }}</span>
-                  <span>
-                    @if (ev.availableSeats <= 0) {
-                      <strong style="color: var(--sd-rose-ink)">Full</strong>
-                    } @else {
-                      {{ ev.availableSeats }} available
-                    }
-                  </span>
-                </div>
-              </div>
-            </article>
+                </app-event-card>
           }
         </div>
       } @else {
@@ -300,7 +259,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         font-size: 0.8125rem;
       }
 
-      .sd-code-pill,
       .sd-code-inline {
         font-size: 0.72rem;
         font-weight: 700;
@@ -317,19 +275,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
         border: none;
       }
 
-      .sd-card-title {
-        font-family: var(--sd-font-display);
-        font-size: 1.08rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--sd-ink);
-        text-decoration: none;
-      }
-
-      .sd-card-title:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
     `,
   ],
 })
