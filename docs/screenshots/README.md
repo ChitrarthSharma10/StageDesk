@@ -10,7 +10,7 @@ Put the evidence screenshots for Section 7 of the report in this folder. Use the
 | `04-read` | A search (for example Maker Lab in /venues) and a detail page |
 | `05-update` | A record being edited and the updated value after a refresh |
 | `06-delete` | A confirmed delete, or a cancel by status, and the resulting list |
-| `07-postman` | Postman request and response for GET, POST, PUT and DELETE or status |
-| `08-database` | MySQL Workbench with the five tables, rows and foreign keys |
+| `07-postman` | Postman request and response for GET, POST, PUT and DELETE or status. Current files are Newman (CLI) captures, 07 / 07b / 07c |
+| `08-database` | MySQL Workbench with the five tables, rows and foreign keys. Current files are mysql CLI captures, 08 / 08b |
 
 Take them from the running app after loading `docs/data.sql`. Do not edit or mock them.
