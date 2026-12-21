@@ -1,8 +1,14 @@
 # StageDesk
 
-StageDesk is an event operations portal for the project "14. Event Venue and Registration Management System". It keeps one record of venues, events, speakers, sessions and attendee registrations. Organisers schedule sessions with a venue and a speaker, register attendees and watch seat capacity. The backend rejects double-booked venues and speakers, over-capacity registrations and other rule violations with clear messages.
+StageDesk is a web application for managing venues, events, speakers, sessions and attendee registrations. Angular calls the Spring Boot API, which stores records in MySQL and checks scheduling conflicts and seat limits.
 
-Payments, QR scanning, email campaigns and authentication are out of scope. The API has no authentication, so use a private development environment.
+**First time here?** Start with [local setup](#local-setup). Allow two terminals, one for the API and one for Angular. The API has no authentication. Keep this setup private and use sample data.
+
+| Directory | Contents |
+| --- | --- |
+| [backend](backend/) | Java API, Maven project and unit tests |
+| [frontend](frontend/) | Angular app, npm lockfile and UI tests |
+| [docs](docs/) | SQL scripts, ER diagram, API reference, Postman collection and verification steps |
 
 ## Features
 
@@ -11,7 +17,7 @@ Payments, QR scanning, email campaigns and authentication are out of scope. The 
 - Session scheduling with venue and speaker clash checks. Back-to-back sessions are allowed.
 - Seat capacity per event (`eventCapacity`). Only active registrations count.
 - Dashboard with totals, events per status and the next upcoming events.
-- Search and filters on every list, a session timetable and a client-side CSV export of registrations.
+- Search and filters across the directories, a session timetable and a client-side CSV export of registrations.
 
 ## Tech stack
 
@@ -27,45 +33,101 @@ Payments, QR scanning, email campaigns and authentication are out of scope. The 
 | Frontend language | TypeScript | ~6.0.2 |
 | Frontend tests | Vitest with jsdom | ^5.0.0 and ^31.0.0 |
 
-## Prerequisites
+## Local setup
 
-- JDK 17 and Maven 3.9 or newer
-- MySQL 8.0.16 or newer, and MySQL Workbench or the `mysql` client
-- Node.js 20 or newer and npm (see [frontend/README.md](frontend/README.md))
+### 1. Install and verify the tools
 
-## Repository structure
+**Recommended Node.js version: 26.15.0** with npm 12.2.3. The [lockfile](frontend/package-lock.json) pins Angular CLI 22.3.2, which requires `^22.22.3 || ^24.15.0 || >=26.0.0`. This means 22.x from 22.22.3, 24.x from 24.15.0, or 26.0.0 and later. Node.js 20 is unsupported. The project includes a local Angular CLI.
 
-```
-backend/   Spring Boot source and pom.xml
-frontend/  Angular source and package.json
-docs/      schema.sql, data.sql, API summary, ER diagram, Postman collection,
-           test cases, frontend handoff guide, backend verification script
-```
-
-## Database setup
-
-1. Create the schema on an empty database: run [docs/schema.sql](docs/schema.sql). It creates the database `eventdb` and the five tables.
-2. Load the sample records once: run [docs/data.sql](docs/data.sql). It adds 4 events, 5 venues, 5 speakers, 8 sessions and 15 registrations (12 active, 3 cancelled).
-
-Hibernate runs with `ddl-auto=validate`, so it checks the tables on startup and never changes them.
-
-## Environment variables
-
-Set these before starting the backend. Do not commit real values.
-
-| Variable | Meaning | Default |
+| Install | Requirement | Check in a new terminal |
 | --- | --- | --- |
-| `DB_URL` | JDBC URL | `jdbc:mysql://localhost:3306/eventdb` |
-| `DB_USERNAME` | MySQL user | none, required |
-| `DB_PASSWORD` | MySQL password | none, required |
+| [Git](https://git-scm.com/downloads) | Git CLI | `git --version` |
+| [JDK](https://adoptium.net/temurin/releases/?version=17) | Java 17 development kit | `java -version` and `javac -version` |
+| [Maven](https://maven.apache.org/download.cgi) | 3.9+ using Java 17 | `mvn -v` |
+| [MySQL Community Server](https://dev.mysql.com/downloads/mysql/) | MySQL 8.0.16+ with the mysql client or [Workbench](https://dev.mysql.com/downloads/workbench/) | `SELECT VERSION();` in MySQL |
+| [Node.js and npm](https://nodejs.org/en/download) | Use the supported versions above | `node -v` and `npm -v` |
+
+Start the MySQL service and keep its administrator login handy. Workbench is a client and requires a running server. The defaults are MySQL on port 3306, Spring Boot on 8080 and Angular on 4200. Allow internet access for dependency downloads and Google Fonts during the production build.
+
+### 2. Clone the repository
 
 ```sh
-export DB_USERNAME=<DB_USERNAME>
-export DB_PASSWORD=<DB_PASSWORD>
-# optional: export DB_URL=jdbc:mysql://localhost:3306/eventdb
+git clone https://github.com/ChitrarthSharma10/StageDesk.git
+cd StageDesk
 ```
 
-## Run the backend
+The folder containing `backend/`, `frontend/` and `docs/` is the repository root. Start both terminals here.
+
+### 3. Create the database once
+
+Use a fresh local MySQL instance or confirm that `eventdb` is unused. If you already have a working StageDesk database, skip the imports. Both scripts explicitly select `eventdb`. Running them again can cause duplicate table or key errors.
+
+**Option A — MySQL Workbench.** Connect to your local server as an administrator. Use **File → Open SQL Script** to open and execute all of [schema.sql](docs/schema.sql), then [data.sql](docs/data.sql). Run the second script once for sample records.
+
+**Option B — MySQL CLI.** From the repository root, run the following command in Bash or PowerShell. Enter your local administrator password at the prompt.
+
+```sh
+mysql -h 127.0.0.1 -P 3306 -u root -p
+```
+
+At the `mysql>` prompt, run these lines in order. The paths are relative to the folder where you launched the client.
+
+```text
+SOURCE docs/schema.sql
+SOURCE docs/data.sql
+```
+
+**For either option**, check the import in the same MySQL session.
+
+```sql
+SHOW TABLES FROM eventdb;
+SELECT registrationStatus, COUNT(*) AS total
+FROM eventdb.registration
+GROUP BY registrationStatus;
+```
+
+Expect five tables and, after seeding, 12 REGISTERED and 3 CANCELLED registrations.
+
+Use a local account with read and write access to `eventdb`. If you need one, replace the password placeholder below with a unique local password before executing the SQL as an administrator. Skip this step if the account already exists.
+
+```sql
+CREATE USER 'stagedesk'@'localhost' IDENTIFIED BY '<choose-a-local-password>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON eventdb.* TO 'stagedesk'@'localhost';
+```
+
+Type `exit` to leave the mysql client. Spring Boot validates the existing schema at startup. It does not create tables or import sample data.
+
+### 4. Terminal A — configure and start Spring Boot
+
+Set the following variables in the shell that will run Maven. Use the account from step 3. Keep database credentials out of Git and the Angular app.
+
+| Variable | Value |
+| --- | --- |
+| `DB_USERNAME` | Required MySQL username, for example `stagedesk` |
+| `DB_PASSWORD` | Required password for that account |
+| `DB_URL` | Optional. Defaults to `jdbc:mysql://localhost:3306/eventdb`. Adjust the port if needed. |
+
+**macOS or Linux** — run `bash` first if your default shell is different.
+
+```bash
+export DB_USERNAME=stagedesk
+read -rsp "MySQL password: " DB_PASSWORD
+echo
+export DB_PASSWORD
+# Optional override for a different port
+# export DB_URL=jdbc:mysql://localhost:3307/eventdb
+```
+
+**Windows PowerShell**
+
+```powershell
+$env:DB_USERNAME = 'stagedesk'
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
+# Optional override for a different port
+# $env:DB_URL = 'jdbc:mysql://localhost:3307/eventdb'
+```
+
+**Both platforms** — run from the repository root in the same terminal.
 
 ```sh
 cd backend
@@ -73,19 +135,38 @@ mvn clean test
 mvn spring-boot:run
 ```
 
-The API listens on http://localhost:8080 and allows browser calls from http://localhost:4200. Check it with `GET http://localhost:8080/api/dashboard`.
+Leave the server running. Open [the dashboard API](http://localhost:8080/api/dashboard) in a browser. A fresh seed returns JSON with 4 events, 5 venues, 5 speakers, 8 sessions, 12 active registrations and 3 cancellations. If this fails, resolve the backend error before starting Angular.
 
-## Run the frontend
+### 5. Terminal B — install and start Angular
+
+From the repository root in a second terminal, install the exact versions in the committed lockfile.
 
 ```sh
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
-`npm start` runs `ng serve`. Open http://localhost:4200. The API base URL is in `frontend/src/environments/environment.ts` (`http://localhost:8080/api`).
+Open [http://localhost:4200](http://localhost:4200). Check the dashboard totals against the API, then open **Events** and search for **Sensor Lab**. The seeded workshop has 5 of 6 seats filled. The upcoming list depends on the server date and can be empty after the sample events have passed.
+
+### 6. Stop and restart
+
+Press Ctrl+C in each server terminal to stop the app. On later runs start MySQL, set the backend variables again in any new shell and run `mvn spring-boot:run` from `backend/`. Run `npm start` from `frontend/`. Repeat `npm ci` when the lockfile changes. Keep your existing database between runs.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Angular reports an unsupported Node version | Check `node -v` in Terminal B, switch to the recommended version, then run `npm ci` again. |
+| Maven reports an invalid Java release | Check `mvn -v`. Set `JAVA_HOME` to the JDK 17 directory and add its bin directory to PATH. |
+| Database connection refused or access denied | Check MySQL is running, the JDBC port matches and the same username and password work in Workbench. Confirm the variables are set in Terminal A. |
+| Missing table or schema validation error | Confirm `DB_URL` selects the instance where you ran the schema script. Check `SHOW TABLES FROM eventdb;` before attempting another import. |
+| UI loads but requests fail | Open the dashboard API directly. Use exactly `http://localhost:4200` in the browser, the origin allowed by [WebConfig](backend/src/main/java/com/example/eventmgmt/WebConfig.java). |
+| Port already in use | Stop the conflicting local process before restarting. Accepting a different Angular port also changes the browser origin. |
 
 ## Tests
+
+- From `frontend/`, run `npm test -- --watch=false` for a single test run and `npm run build` for a production build. See the [frontend guide](frontend/README.md) for routes and manual checks.
 
 - Backend unit tests (`mvn clean test` in `backend/`) use mocks and need no MySQL. There are 12 test methods in 3 classes: `EventServiceTest`, `SessionServiceTest`, `RegistrationServiceTest`.
 - API checks against a running backend: [docs/backend-verification.md](docs/backend-verification.md) (curl script) and the [Postman collection](docs/postman/StageDesk.postman_collection.json) with its [environment](docs/postman/StageDesk.postman_environment.json). Load `docs/data.sql` into a fresh database before each full run.

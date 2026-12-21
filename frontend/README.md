@@ -2,31 +2,41 @@
 
 Angular standalone client for the **StageDesk** Event Venue and Registration Management System, built against the Spring Boot + MySQL REST API (`http://localhost:8080/api`).
 
-## Prerequisites
+## First run
 
-- **Node.js** 20+ and **npm**
-- **StageDesk Spring Boot backend** running on `http://localhost:8080` with MySQL 8 initialized via `docs/schema.sql` and `docs/data.sql`
+For a new checkout, follow the [full local setup](../README.md#local-setup) to clone the repository, install Java 17 and Maven, initialize MySQL, set database credentials and start Spring Boot. Leave that terminal running. Verify that [the dashboard API](http://localhost:8080/api/dashboard) returns JSON before checking UI data.
 
-## Setup & Run
+**Node.js requirement** — Angular CLI 22.3.2 in [package-lock.json](package-lock.json) requires `^22.22.3 || ^24.15.0 || >=26.0.0`. Use 22.x from 22.22.3, 24.x from 24.15.0, or 26.0.0 and later. Node.js 20 is unsupported. The tested combination is **Node.js 26.15.0 and npm 12.2.3**.
 
-```bash
+In a second terminal, start at the repository root. If you are already in `frontend/`, skip the first line.
+
+```sh
 cd frontend
-npm install
+node -v
+npm -v
+npm ci
 npm start
 ```
 
-Open [http://localhost:4200](http://localhost:4200) in your browser.
+The npm scripts use the local Angular CLI. Open [http://localhost:4200](http://localhost:4200) and check that the dashboard counts match the API. With fresh sample data, Events should list Sensor Lab, Developer Day, Design Week and Open Cities.
 
-- API base URL is configured in `src/environments/environment.ts` (`http://localhost:8080/api`).
-- An optional dev proxy is also provided in `proxy.conf.json` if you prefer `ng serve --proxy-config proxy.conf.json`.
+## Configuration and restarts
 
-## Production Build & Unit Tests
+- The development and production [environment files](src/environments/) both point to `http://localhost:8080/api`. Calls go directly to Spring Boot. The included proxy configuration is unnecessary for this setup.
+- Spring Boot allows the origin `http://localhost:4200`. If the browser reports a CORS error, check the hostname and port. Resolve any port conflict before restarting.
+- Only Spring Boot needs the database credentials. Keep them out of the browser bundle.
+- Stop Angular with Ctrl+C. Run `npm start` again from `frontend/` when you return. Use `npm ci` after switching Node versions or updating the lockfile.
 
-```bash
-cd frontend
-npm run build
+## Tests and production build
+
+Run these commands from `frontend/` after installing dependencies. Tests use mocked HTTP responses. The production build needs internet access to inline Google Fonts.
+
+```sh
 npm test -- --watch=false
+npm run build
 ```
+
+Build output goes to `dist/stagedesk-frontend/`. The default API address is local, so an online deployment would need a reachable API URL and corresponding backend CORS configuration.
 
 ## Implemented Routes
 
