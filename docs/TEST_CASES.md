@@ -6,7 +6,7 @@ Mirrors Section 9 of the project template (Test case, Steps / input, Expected re
 
 - **Pass** or **Fail** appears only where the test was actually run, with the observed status code.
 - **Not executed** means no one has run it yet. It does not mean it passes.
-- On 20-12-2026 the real backend (Spring Boot) and a local MySQL 26.10 with `schema.sql` and `data.sql` were run, so every API row below was executed against the live API and its observed status code is recorded. Rows that mention a page were not clicked through in the browser unless the row says "UI also run". The 12 backend unit tests were also run.
+- On 20-12-2026 the real backend (Spring Boot) and a local MySQL 26.10 with `schema.sql` and `data.sql` were run, so every API row below was executed against the live API and its observed status code is recorded. Rows that mention a page were not clicked through in the browser unless the row says "UI also run" or the extra UI run below covers them. The 12 backend unit tests were also run.
 
 ## Where to run the tests
 
@@ -102,3 +102,7 @@ Mirrors Section 9 of the project template (Test case, Steps / input, Expected re
 | Postman desktop app and MySQL Workbench | **Not executed**. They are not installed here, so screenshots 07 and 08 are still missing. |
 
 Environment: MySQL 26.10.0 (Homebrew) on localhost with the root account and no password, backend started with `DB_USERNAME=root` and an empty `DB_PASSWORD`. The unit tests use mocked repositories. The Newman and scripted API runs hit the real database.
+
+## Extra UI run (21-12-2026)
+
+Against the live backend and sample data, in Chrome driven by a script: all 22 frontend routes (dashboard, directory, venues, speakers, events, sessions, timetable and registrations: lists, details, new and edit forms) loaded with no API error and no console error. Through the forms, a speaker was created (saved, found by the API) and edited (organisation updated), and a registration for a published event was created (status REGISTERED) and then cancelled from the list (status CANCELLED). The test records were deleted afterwards. Event and session create, update and delete were run through the API only.
