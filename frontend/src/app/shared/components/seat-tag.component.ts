@@ -15,6 +15,8 @@ import { StatusBadgeComponent } from './status-badge.component';
       />
     } @else if (fill().level === 'full') {
       <app-status-badge status="full" tone="rose" [label]="fill().label" />
+    } @else {
+      <ng-content />
     }
   `,
 })
