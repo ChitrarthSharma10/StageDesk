@@ -22,6 +22,7 @@ import {
   focusFirstInvalidControl,
   parseApiError,
 } from '../../core/utils/api-error.util';
+import { attendeeFilename } from '../../core/utils/attendee-list';
 import { downloadRegistrationsCsv } from '../../core/utils/csv-export.util';
 import {
   formatDisplayDate,
@@ -71,7 +72,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           <div class="sd-eyebrow mb-2">Attendees</div>
           <h1 class="sd-page-title">Registrations</h1>
           <p class="sd-page-subtitle">
-            Track live attendee signups, enforce event seat limits, cancel or reactivate seats, and export filtered rosters to CSV.
+            Track live attendee signups, enforce event seat limits, cancel or reactivate seats, and export filtered rosters to CSV or PDF.
           </p>
         </div>
 
@@ -84,6 +85,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
           >
             <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">download</span>
             <span>Export CSV ({{ registrations().length }})</span>
+          </button>
+          <button
+            type="button"
+            class="sd-btn sd-btn-secondary"
+            [disabled]="!!pdfDisabledReason()"
+            [title]="pdfDisabledReason() || 'Download the filtered attendee list'"
+            [attr.aria-busy]="pdfLoading()"
+            (click)="exportPdf()"
+          >
+            <span class="material-symbols-outlined sd-icon-sm" aria-hidden="true">picture_as_pdf</span>
+            <span>{{ pdfLoading() ? 'Preparing PDF…' : 'Download PDF' }}</span>
           </button>
           <a routerLink="/registrations/new" class="sd-btn sd-btn-secondary">Full Form</a>
           <button type="button" class="sd-btn sd-btn-primary" (click)="openQuickRegister()">
@@ -551,6 +563,18 @@ export class RegistrationListComponent implements OnInit {
     return this.events().find((e) => e.eventId === id) ?? null;
   });
 
+  readonly pdfLoading = signal(false);
+  private readonly loadedSearch = signal('');
+  private loadVersion = 0;
+  readonly pdfDisabledReason = computed(() => {
+    if (this.pdfLoading()) return 'Preparing the attendee list';
+    if (this.loading() || this.search().trim() !== this.loadedSearch()) return 'Updating filters';
+    if (this.error()) return 'Reload registrations before exporting';
+    if (!this.registrations().length) return 'No registrations match these filters';
+    if (this.selectedEventId() && !this.selectedEvent()) return 'Event details unavailable';
+    return '';
+  });
+
   readonly drawerSelectedEvent = computed(() => {
     const id = this.quickEventIdSig();
     return this.events().find((e) => e.eventId === id) ?? null;
@@ -583,6 +607,8 @@ export class RegistrationListComponent implements OnInit {
   }
 
   loadAll(): void {
+    const version = ++this.loadVersion;
+    const search = this.search().trim();
     this.loading.set(true);
     this.error.set(null);
     forkJoin({
@@ -590,15 +616,18 @@ export class RegistrationListComponent implements OnInit {
       registrations: this.registrationService.getAll({
         eventId: this.selectedEventId(),
         status: this.statusFilter(),
-        search: this.search(),
+        search,
       }),
     }).subscribe({
       next: ({ events, registrations }) => {
+        if (version !== this.loadVersion) return;
+        this.loadedSearch.set(search);
         this.events.set(events);
         this.registrations.set(registrations);
         this.loading.set(false);
       },
       error: (err) => {
+        if (version !== this.loadVersion) return;
         this.error.set(parseApiError(err, 'Failed to load registrations.'));
         this.loading.set(false);
       },
@@ -640,6 +669,31 @@ export class RegistrationListComponent implements OnInit {
   seatSuffix(ev: EventResponse): string {
     const { label } = seatStatus(ev.registeredCount, ev.eventCapacity);
     return label ? ' (' + label + ')' : '';
+  }
+
+  async exportPdf(): Promise<void> {
+    if (this.pdfDisabledReason()) return;
+    this.pdfLoading.set(true);
+    // Snapshot the same filtered results as CSV before loading the PDF libraries.
+    const rows = this.registrations();
+    const event = this.selectedEvent();
+    const filename = attendeeFilename(event?.eventCode ?? null, todayLocalIsoDate());
+    const meta = {
+      eventName: event?.eventName ?? null,
+      status: this.statusFilter(),
+      search: this.loadedSearch(),
+      generatedAt: new Date().toLocaleString('en-GB'),
+    };
+    try {
+      const { buildAttendeePdf } = await import('../../core/utils/attendee-pdf');
+      const doc = buildAttendeePdf(rows, meta);
+      await doc.save(filename, { returnPromise: true });
+      this.toast.success('PDF exported', `${rows.length} attendee records downloaded.`);
+    } catch {
+      this.toast.error('PDF download failed', 'Please retry the export.');
+    } finally {
+      this.pdfLoading.set(false);
+    }
   }
 
   exportCsv(): void {
