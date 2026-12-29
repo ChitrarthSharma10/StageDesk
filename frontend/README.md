@@ -38,6 +38,18 @@ npm run build
 
 Build output goes to `dist/stagedesk-frontend/`. The default API address is local, so an online deployment would need a reachable API URL and corresponding backend CORS configuration.
 
+## Additional features
+
+These three features run in the frontend and require no API key or backend changes.
+
+| Feature | Where to find it | How it works |
+| --- | --- | --- |
+| Seat-fill tags | Dashboard, Events cards and table, event details, registration form and quick registration | Amber at 80% with seats left, red at 100%. Full events remain selectable for server-side validation. |
+| Add to Google Calendar | Timetable, event details and venue details | Opens a draft in a new tab. The URL uses local start and end times and the venue address where loaded. Only sessions with both times and a known, non-cancelled event get a link. |
+| Download PDF | Registrations, next to Export CSV | Uses the same filtered records as CSV. The first click loads jsPDF and AutoTable. Each A4 landscape page repeats the headings, totals and page count. Filtering by event removes the redundant event column. Empty results disable download. |
+
+To check the seeded workshop, open Sensor Lab (5/6), register one more attendee, and return to Events to see **Full**. Cancel the test registration to release its seat. For a filtered PDF, select Sensor Lab, choose Cancelled and search for Farah. The original seed returns one cancelled attendee. The filename uses the event code or `all` and the local date.
+
 ## Implemented Routes
 
 | Route | Feature |
