@@ -1,8 +1,10 @@
+import { EventService } from '../../core/services/event.service';
+import { AddToCalendarComponent } from '../../shared/components/add-to-calendar.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { ParsedApiError, SessionResponse, VenueResponse } from '../../core/models/api.models';
+import { EventStatus, ParsedApiError, SessionResponse, VenueResponse } from '../../core/models/api.models';
 import { SessionService } from '../../core/services/session.service';
 import { ToastService } from '../../core/services/toast.service';
 import { VenueService } from '../../core/services/venue.service';
@@ -21,6 +23,7 @@ import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader
   selector: 'app-venue-detail',
   standalone: true,
   imports: [
+    AddToCalendarComponent,
     RouterLink,
     ConfirmDialogComponent,
     EmptyStateComponent,
@@ -123,6 +126,7 @@ import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader
                         <a [routerLink]="['/sessions', s.sessionId, 'edit']" class="fw-semibold text-decoration-none">
                           {{ s.sessionTitle }}
                         </a>
+                        <app-add-to-calendar [session]="s" [status]="eventStatuses().get(s.eventId)" [address]="v.address" />
                       </td>
                       <td>
                         <a [routerLink]="['/events', s.eventId]" class="sd-muted text-decoration-none">
@@ -159,6 +163,8 @@ import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader
 export class VenueDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly eventService = inject(EventService);
+  readonly eventStatuses = signal(new Map<number, EventStatus>());
   private readonly venueService = inject(VenueService);
   private readonly sessionService = inject(SessionService);
   private readonly toast = inject(ToastService);
@@ -186,10 +192,13 @@ export class VenueDetailComponent implements OnInit {
       this.loading.set(true);
       this.error.set(null);
       forkJoin({
+        // Sessions carry event IDs but omit cancellation status.
+        events: this.eventService.getAll().pipe(catchError(() => of([]))),
         venue: this.venueService.getById(id),
         sessions: this.sessionService.getAll({ venueId: id }).pipe(catchError(() => of([]))),
       }).subscribe({
-        next: ({ venue, sessions }) => {
+        next: ({ venue, sessions, events }) => {
+          this.eventStatuses.set(new Map(events.map(e => [e.eventId, e.eventStatus])));
           this.venue.set(venue);
           this.sessions.set(sessions);
           this.loading.set(false);
