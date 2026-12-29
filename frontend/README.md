@@ -6,7 +6,7 @@ Angular standalone client for the **StageDesk** Event Venue and Registration Man
 
 For a new checkout, follow the [full local setup](../README.md#local-setup) to clone the repository, install Java 17 and Maven, initialize MySQL, set database credentials and start Spring Boot. Leave that terminal running. Verify that [the dashboard API](http://localhost:8080/api/dashboard) returns JSON before checking UI data.
 
-**Node.js requirement** — Angular CLI 22.3.2 in [package-lock.json](package-lock.json) requires `^22.22.3 || ^24.15.0 || >=26.0.0`. Use 22.x from 22.22.3, 24.x from 24.15.0, or 26.0.0 and later. Node.js 20 is unsupported. The tested combination is **Node.js 26.15.0 and npm 12.2.3**.
+**Node.js requirement** — Angular CLI 22.3.2 in [package-lock.json](package-lock.json) requires `^22.22.3 || ^24.15.0 || >=26.0.0`. Use 22.x from 22.22.3, 24.x from 24.15.0, or 26.0.0 and later. Node.js 20 is unsupported. The root [.nvmrc](../.nvmrc) selects the tested Node.js 26.15.0. [package.json](package.json) specifies npm 12.2.3 and has no separate Node.js engines constraint.
 
 In a second terminal, start at the repository root. If you are already in `frontend/`, skip the first line.
 
@@ -60,7 +60,7 @@ To check the seeded workshop, open Sensor Lab (5/6), register one more attendee,
 | `/speakers`, `/speakers/new`, `/speakers/:id`, `/speakers/:id/edit` | Speaker directory, detail with assigned sessions, create/edit forms, confirmed delete with 409 handling |
 | `/events`, `/events/new`, `/events/:id`, `/events/:id/edit` | Event catalog, reactive form with date-range validation, detail page with live capacity, embedded sessions/registrations, cancel via PUT, and 409 conflict surfacing |
 | `/sessions`, `/sessions/timetable`, `/timetable`, `/sessions/new`, `/sessions/:id/edit` | Grouped timetable (Date → Venue → Start Time) + scroll-snap day columns, quick-inspect drawer, and session scheduling with venue/speaker overlap conflict banners |
-| `/registrations`, `/registrations/new`, `/registrations/:id/edit` | Attendee registrations with search/event/status filters, detail inspect drawer, quick-register slide-over drawer, cancel/reactivate via PUT, confirmed delete (cancelled only), and client-side CSV export |
+| `/registrations`, `/registrations/new`, `/registrations/:id/edit` | Attendee registrations with search/event/status filters, detail inspect drawer, quick-register slide-over drawer, cancel/reactivate via PUT, confirmed delete (cancelled only), and client-side CSV and PDF exports |
 
 ## Connected REST API Endpoints
 

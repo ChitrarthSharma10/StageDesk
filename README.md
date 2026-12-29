@@ -17,7 +17,7 @@ StageDesk is a web application for managing venues, events, speakers, sessions a
 - Session scheduling with venue and speaker clash checks. Back-to-back sessions are allowed.
 - Seat capacity per event (`eventCapacity`). Only active registrations count.
 - Dashboard with totals, events per status and the next upcoming events.
-- Search and filters across the directories, a session timetable and a client-side CSV export of registrations.
+- Search and filters across the directories, a session timetable and client-side CSV and PDF exports of filtered registrations.
 
 ## Additional features
 
@@ -64,7 +64,7 @@ git clone https://github.com/ChitrarthSharma10/StageDesk.git
 cd StageDesk
 ```
 
-The folder containing `backend/`, `frontend/` and `docs/` is the repository root. Start both terminals here.
+The folder containing `backend/`, `frontend/` and `docs/` is the repository root. Start both terminals here. If you use nvm, run `nvm install` and `nvm use` here to select the tested Node.js version from [.nvmrc](.nvmrc).
 
 ### 3. Create the database once
 
