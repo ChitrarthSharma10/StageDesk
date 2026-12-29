@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { vi } from 'vitest';
 import { routes } from './app.routes';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { DirectoryComponent } from './features/directory/directory.component';
@@ -315,6 +316,54 @@ describe('StageDesk End-to-End Frontend Contract & Workflow Verification', () =>
     );
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Venue already booked');
+  });
+
+  it('SessionForm live preview shows booked slots and applies one-click Next Open Slot', () => {
+    vi.useFakeTimers();
+    try {
+      setupTestBed();
+      const fixture = TestBed.createComponent(SessionFormComponent);
+      fixture.detectChanges();
+
+      httpMock.expectOne(`${API}/events`).flush([SAMPLE_EVENT]);
+      httpMock.expectOne(`${API}/venues`).flush([SAMPLE_VENUE]);
+      httpMock.expectOne(`${API}/speakers`).flush([SAMPLE_SPEAKER]);
+      fixture.detectChanges();
+
+      const comp = fixture.componentInstance;
+      comp.form.patchValue({
+        eventId: 1,
+        venueId: 1,
+        speakerId: 1,
+        sessionTitle: 'Follow-up Lab',
+        startDateTime: '2027-01-20T10:00',
+        endDateTime: '2027-01-20T11:00',
+        sessionCapacity: 6,
+      });
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(200);
+      httpMock.expectOne(`${API}/sessions?venueId=1&date=2027-01-20`).flush([SAMPLE_SESSION]);
+      httpMock.expectOne(`${API}/sessions?speakerId=1&date=2027-01-20`).flush([SAMPLE_SESSION]);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.textContent).toContain('Wiring');
+      expect(el.textContent).toContain('Next Open Slot (11:00 – 12:00)');
+
+      const suggestBtn = Array.from(el.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Next Open Slot'),
+      );
+      expect(suggestBtn).toBeTruthy();
+      suggestBtn!.click();
+      fixture.detectChanges();
+
+      expect(comp.form.controls.startDateTime.value).toBe('2027-01-20T11:00');
+      expect(comp.form.controls.endDateTime.value).toBe('2027-01-20T12:00');
+      expect(el.textContent).toContain('Selected time window has no venue or speaker conflicts');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('SessionTimetable groups by date and venue, inspects session, and deletes via confirmation', () => {

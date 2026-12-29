@@ -34,6 +34,7 @@ import {
   positiveIntegerValidator,
 } from '../../core/utils/validators.util';
 import { ApiErrorBannerComponent } from '../../shared/components/api-error-banner.component';
+import { SessionAvailabilityPanelComponent } from '../../shared/components/session-availability-panel.component';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 
@@ -44,6 +45,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
     ReactiveFormsModule,
     RouterLink,
     ApiErrorBannerComponent,
+    SessionAvailabilityPanelComponent,
     SkeletonLoaderComponent,
     StatusBadgeComponent,
   ],
@@ -255,6 +257,20 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 </div>
               </div>
             }
+
+            <div class="col-12">
+              <app-session-availability-panel
+                [date]="previewDate()"
+                [venueId]="selectedVenueIdSig()"
+                [venueName]="selectedVenue()?.venueName ?? ''"
+                [speakerId]="selectedSpeakerIdSig()"
+                [speakerName]="selectedSpeaker()?.speakerName ?? ''"
+                [startDateTime]="startValSig()"
+                [endDateTime]="endValSig()"
+                [excludeSessionId]="sessionId()"
+                (applySlot)="applySuggestedSlot($event)"
+              />
+            </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4 pt-4 border-top">
@@ -295,6 +311,7 @@ export class SessionFormComponent implements OnInit {
 
   readonly selectedEventIdSig = signal<number | null>(null);
   readonly selectedVenueIdSig = signal<number | null>(null);
+  readonly selectedSpeakerIdSig = signal<number | null>(null);
   readonly startValSig = signal('');
   readonly endValSig = signal('');
 
@@ -323,6 +340,19 @@ export class SessionFormComponent implements OnInit {
     return this.venues().find((v) => v.venueId === id) ?? null;
   });
 
+  readonly selectedSpeaker = computed(() => {
+    const id = this.selectedSpeakerIdSig();
+    return this.speakers().find((s) => s.speakerId === id) ?? null;
+  });
+
+  readonly previewDate = computed(() => {
+    const start = this.startValSig();
+    if (start && start.length >= 10) {
+      return extractLocalDate(start);
+    }
+    return this.selectedEvent()?.startDate ?? '';
+  });
+
   readonly missingReferencesMessage = computed(() => {
     const missing: string[] = [];
     if (this.events().length === 0) missing.push('events');
@@ -335,6 +365,7 @@ export class SessionFormComponent implements OnInit {
   ngOnInit(): void {
     this.form.controls.eventId.valueChanges.subscribe((v) => this.selectedEventIdSig.set(v));
     this.form.controls.venueId.valueChanges.subscribe((v) => this.selectedVenueIdSig.set(v));
+    this.form.controls.speakerId.valueChanges.subscribe((v) => this.selectedSpeakerIdSig.set(v));
     this.form.controls.startDateTime.valueChanges.subscribe((v) => this.startValSig.set(v ?? ''));
     this.form.controls.endDateTime.valueChanges.subscribe((v) => this.endValSig.set(v ?? ''));
 
@@ -431,6 +462,16 @@ export class SessionFormComponent implements OnInit {
       this.form.controls.startDateTime.dirty ||
       this.form.controls.endDateTime.dirty;
     return touched && this.isOutsideEventDates();
+  }
+
+  applySuggestedSlot(slot: { startDateTime: string; endDateTime: string }): void {
+    this.error.set(null);
+    this.form.patchValue({
+      startDateTime: slot.startDateTime,
+      endDateTime: slot.endDateTime,
+    });
+    this.form.controls.startDateTime.markAsDirty();
+    this.form.controls.endDateTime.markAsDirty();
   }
 
   submit(): void {
