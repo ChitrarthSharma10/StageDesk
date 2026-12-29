@@ -1,3 +1,6 @@
+import { seatStatus } from '../../core/utils/seat-status';
+import { SeatMeterComponent } from '../../shared/components/seat-meter.component';
+import { SeatTagComponent } from '../../shared/components/seat-tag.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -30,6 +33,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-event-detail',
   standalone: true,
   imports: [
+    SeatMeterComponent,
+    SeatTagComponent,
     RouterLink,
     StatusBadgeComponent,
     ConfirmDialogComponent,
@@ -123,20 +128,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   / {{ ev.eventCapacity }} registered
                 </span>
               </div>
-              <div class="sd-meter-track">
-                <div
-                  class="sd-meter-fill"
-                  [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                  [class.sd-meter-fill--warn]="ev.availableSeats > 0 && occupancyPct() >= 80"
-                  [style.width.%]="occupancyPct()"
-                ></div>
-              </div>
+              <app-seat-meter [event]="ev" />
               <div class="small sd-muted mt-2 tabular-nums">
-                @if (ev.availableSeats <= 0) {
-                  <strong style="color: var(--sd-rose-ink)">0 seats remaining (Full)</strong>
-                } @else {
+                <app-seat-tag [event]="ev">
                   <strong>{{ ev.availableSeats }}</strong> available seats remaining (cancelled registrations excluded)
-                }
+                </app-seat-tag>
               </div>
             </div>
           </div>
@@ -472,8 +468,7 @@ export class EventDetailComponent implements OnInit {
 
   readonly occupancyPct = computed(() => {
     const ev = this.event();
-    if (!ev || !ev.eventCapacity) return 0;
-    return Math.min(100, Math.round((ev.registeredCount / ev.eventCapacity) * 100));
+    return ev ? seatStatus(ev.registeredCount, ev.eventCapacity).percent : 0;
   });
 
   readonly cancelledRegCount = computed(
