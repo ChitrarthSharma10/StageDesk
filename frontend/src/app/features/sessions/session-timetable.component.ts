@@ -1,3 +1,4 @@
+import { AddToCalendarComponent } from '../../shared/components/add-to-calendar.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -45,6 +46,7 @@ interface DateGroup {
   selector: 'app-session-timetable',
   standalone: true,
   imports: [
+    AddToCalendarComponent,
     RouterLink,
     SlideOverDrawerComponent,
     ConfirmDialogComponent,
@@ -247,6 +249,7 @@ interface DateGroup {
                                 >
                                   {{ s.sessionTitle }}
                                 </button>
+                                <app-add-to-calendar [session]="s" [status]="eventStatuses().get(s.eventId)" [address]="venueAddresses().get(s.venueId)" />
                               </td>
                               <td>
                                 <a [routerLink]="['/events', s.eventId]" class="sd-muted text-decoration-none">
@@ -324,6 +327,7 @@ interface DateGroup {
                             {{ s.speakerName }} · {{ s.eventName }}
                           </div>
                         </button>
+                        <app-add-to-calendar [session]="s" [status]="eventStatuses().get(s.eventId)" [address]="venueAddresses().get(s.venueId)" />
                       }
                     </div>
                   </div>
@@ -529,6 +533,9 @@ export class SessionTimetableComponent implements OnInit {
   readonly events = signal<EventResponse[]>([]);
   readonly venues = signal<VenueResponse[]>([]);
   readonly speakers = signal<SpeakerResponse[]>([]);
+
+  readonly eventStatuses = computed(() => new Map(this.events().map(e => [e.eventId, e.eventStatus])));
+  readonly venueAddresses = computed(() => new Map(this.venues().map(v => [v.venueId, v.address])));
 
   readonly selectedEventId = signal<number | null>(null);
   readonly selectedVenueId = signal<number | null>(null);
