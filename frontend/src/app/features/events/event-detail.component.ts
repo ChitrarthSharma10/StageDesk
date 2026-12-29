@@ -1,3 +1,4 @@
+import { AddToCalendarComponent } from '../../shared/components/add-to-calendar.component';
 import { seatStatus } from '../../core/utils/seat-status';
 import { SeatMeterComponent } from '../../shared/components/seat-meter.component';
 import { SeatTagComponent } from '../../shared/components/seat-tag.component';
@@ -33,6 +34,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-event-detail',
   standalone: true,
   imports: [
+    AddToCalendarComponent,
     SeatMeterComponent,
     SeatTagComponent,
     RouterLink,
@@ -217,7 +219,10 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                         <div class="fw-medium">{{ formatDisplayDate(extractLocalDate(s.startDateTime)) }}</div>
                         <div class="small sd-muted">{{ formatTimeSlot(s.startDateTime, s.endDateTime) }}</div>
                       </td>
-                      <td class="fw-semibold">{{ s.sessionTitle }}</td>
+                      <td class="fw-semibold">
+                        {{ s.sessionTitle }}
+                        <app-add-to-calendar [session]="s" [status]="ev.eventStatus" />
+                      </td>
                       <td>
                         <a [routerLink]="['/venues', s.venueId]" class="sd-muted text-decoration-none">
                           {{ s.venueName }}
