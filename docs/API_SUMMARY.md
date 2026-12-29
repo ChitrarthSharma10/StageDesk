@@ -12,7 +12,7 @@ POST returns `201` with a `Location` header such as `/api/events/5`. DELETE retu
 | GET | `/api/venues/{id}` | none | none | 200 | 400 (bad id), 404 |
 | POST | `/api/venues` | none | `venueCode`, `venueName`, `address`, `city`, `capacity`, `facilities?` | 201 | 400, 409 |
 | PUT | `/api/venues/{id}` | none | same as POST | 200 | 400, 404, 409 |
-| DELETE | `/api/venues/{id}` | none | none | 204 | 404, 409 |
+| DELETE | `/api/venues/{id}` | none | none | 204 | 400 (bad id), 404, 409 |
 
 Fields: `venueCode` required, max 32. `venueName` required, max 120. `address` required, max 255. `city` required, max 100. `capacity` required, positive integer. `facilities` optional.
 
@@ -24,7 +24,7 @@ Fields: `venueCode` required, max 32. `venueName` required, max 120. `address` r
 | GET | `/api/events/{id}` | none | none | 200 | 400, 404 |
 | POST | `/api/events` | none | `eventCode`, `eventName`, `eventType`, `startDate`, `endDate`, `description?`, `eventCapacity`, `eventStatus` | 201 | 400, 409 |
 | PUT | `/api/events/{id}` | none | same as POST | 200 | 400, 404, 409 |
-| DELETE | `/api/events/{id}` | none | none | 204 | 404, 409 |
+| DELETE | `/api/events/{id}` | none | none | 204 | 400 (bad id), 404, 409 |
 
 The response adds `registeredCount` (active registrations) and `availableSeats`. To cancel an event, send a full PUT with `eventStatus` set to `CANCELLED`. There is no PATCH route.
 
@@ -36,7 +36,7 @@ The response adds `registeredCount` (active registrations) and `availableSeats`.
 | GET | `/api/speakers/{id}` | none | none | 200 | 400, 404 |
 | POST | `/api/speakers` | none | `speakerName`, `organisation?`, `email`, `phone?`, `expertise?` | 201 | 400, 409 |
 | PUT | `/api/speakers/{id}` | none | same as POST | 200 | 400, 404, 409 |
-| DELETE | `/api/speakers/{id}` | none | none | 204 | 404, 409 |
+| DELETE | `/api/speakers/{id}` | none | none | 204 | 400 (bad id), 404, 409 |
 
 `email` must be a valid address, max 254. `phone` must match `[+]?[0-9]{10,15}` when present.
 
@@ -48,7 +48,7 @@ The response adds `registeredCount` (active registrations) and `availableSeats`.
 | GET | `/api/sessions/{id}` | none | none | 200 | 400, 404 |
 | POST | `/api/sessions` | none | `eventId`, `venueId`, `speakerId`, `sessionTitle`, `startDateTime`, `endDateTime`, `sessionCapacity` | 201 | 400, 404, 409 |
 | PUT | `/api/sessions/{id}` | none | same as POST | 200 | 400, 404, 409 |
-| DELETE | `/api/sessions/{id}` | none | none | 204 | 404 |
+| DELETE | `/api/sessions/{id}` | none | none | 204 | 400 (bad id), 404 |
 
 `eventId`, `venueId`, `speakerId` and `sessionCapacity` must be positive integers. The response adds `eventName`, `venueName` and `speakerName`. The `date` filter matches sessions that start on that day.
 
@@ -60,7 +60,7 @@ The response adds `registeredCount` (active registrations) and `availableSeats`.
 | GET | `/api/registrations/{id}` | none | none | 200 | 400, 404 |
 | POST | `/api/registrations` | none | `eventId`, `attendeeName`, `attendeeEmail`, `phone?`, `registrationDate`, `registrationStatus`, `sessionSelection?` | 201 | 400, 404, 409 |
 | PUT | `/api/registrations/{id}` | none | same as POST | 200 | 400, 404, 409 |
-| DELETE | `/api/registrations/{id}` | none | none | 204 | 404, 409 |
+| DELETE | `/api/registrations/{id}` | none | none | 204 | 400 (bad id), 404, 409 |
 
 To cancel a registration, send a full PUT with `registrationStatus` set to `CANCELLED`. To reactivate, PUT `REGISTERED` again. The event of a registration cannot be changed by PUT.
 
@@ -126,13 +126,13 @@ Malformed JSON or a wrong field type returns 400 with `message` "Malformed JSON 
 | Speaker with sessions cannot be deleted | SpeakerService | 409 | Speaker has sessions |
 | Session must end after it starts | SessionService | 409 | Session end must follow start |
 | Session times must be whole seconds | SessionService | 409 | Use whole seconds for session times |
-| Session cannot be added to a COMPLETED or CANCELLED event | SessionService | 409 | Cannot schedule in a closed event |
+| Session cannot be created in or moved to a COMPLETED or CANCELLED event | SessionService | 409 | Cannot schedule in a closed event |
 | Session must sit inside the event dates | SessionService | 409 | Session outside event dates |
 | Session capacity cannot exceed venue capacity | SessionService | 409 | Session exceeds venue capacity |
 | Venue cannot host overlapping sessions | SessionService | 409 | Venue already booked |
 | Speaker cannot give overlapping sessions | SessionService | 409 | Speaker already booked |
 | Back-to-back sessions | SessionService | allowed (201 or 200) | none |
-| Registration needs a PUBLISHED event | RegistrationService | 409 | Registration requires a published event |
+| Creating or reactivating a registration requires a PUBLISHED event | RegistrationService | 409 | Registration requires a published event |
 | Registration cannot exceed event capacity | RegistrationService | 409 | Event is full |
 | One active registration per email per event (case-insensitive) | RegistrationService | 409 | Email already registered for this event |
 | Registration cannot move to another event | RegistrationService | 409 | Cannot change registration event |

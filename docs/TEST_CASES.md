@@ -12,7 +12,7 @@ Mirrors Section 9 of the project template (Test case, Steps / input, Expected re
 
 | Kind | Tool | Notes |
 | --- | --- | --- |
-| API rows | Postman collection `docs/postman/StageDesk.postman_collection.json`, or `docs/backend-verification.md` (curl) | The collection has status-code assertions. The folder "Business Rules" covers the rule and scenario rows (B and S) in order. |
+| API rows | Postman collection `docs/postman/StageDesk.postman_collection.json`, or `docs/backend-verification.md` (curl) | The collection has status-code assertions. The "Business Rules" folder contains 13 requests covering a subset of the B and S cases in its own order. |
 | UI rows | Browser at http://localhost:4200 | Backend must be running with the sample data. |
 | Unit tests | `cd backend && mvn clean test` | No MySQL needed. |
 
@@ -86,7 +86,7 @@ Mirrors Section 9 of the project template (Test case, Steps / input, Expected re
 
 1. Create an empty MySQL 8 database `eventdb` by running `docs/schema.sql`, then run `docs/data.sql` once.
 2. Set `DB_USERNAME` and `DB_PASSWORD` (see README), then run `mvn spring-boot:run` in `backend/`. Confirm `GET http://localhost:8080/api/dashboard` shows 4 events, 5 venues, 5 speakers, 8 sessions, 12 active registrations and 3 cancellations.
-3. Import the Postman collection and environment, select "StageDesk Local", and run the folders in this order on fresh data: Dashboard, Venues, Events, Speakers, Sessions, Registrations. Then reload `data.sql` and run "Business Rules". Record the pass or fail count from the runner.
+3. Import the Postman collection and environment, select "StageDesk Local", and run the folders in this order on fresh data: Dashboard, Venues, Events, Speakers, Sessions, Registrations. Then use a fresh empty database with `schema.sql` followed by `data.sql` for "Business Rules". Running the seed again on existing rows causes duplicate keys. Record the pass or fail count from the runner.
 4. For rows D, U, C and S that name a UI page, repeat them in the browser at http://localhost:4200 and note what you see.
 5. Replace "Not executed" in the table above with **Pass (status code)** or **Fail (status code and what happened)**. Attach the Postman runner screenshot as evidence for Screenshot 7 in the report.
 
@@ -99,7 +99,7 @@ Mirrors Section 9 of the project template (Test case, Steps / input, Expected re
 | Postman collection, "Business Rules" folder, on freshly reloaded `data.sql` | **Pass**. 13 requests, 25 assertions, 0 failed. |
 | All 61 test rows above, each called once against the live API with a scripted client, data reloaded between groups | **Pass**, 61 of 61, with the status codes shown in the table. |
 | UI run in Chrome against the live app: dashboard, create, search and detail, edit and refresh, confirmed delete (venue) | Done. Screenshots 02 to 06 in `docs/screenshots/`. The other UI pages were not clicked through. |
-| Postman desktop app and MySQL Workbench | **Not executed**. They are not installed here, so screenshots 07 and 08 are still missing. |
+| Postman desktop app and MySQL Workbench | **Not executed**. Neither desktop app was used in that run. The repository now includes [Postman evidence](screenshots/07-postman.png) and [database evidence](screenshots/08-database.png). |
 
 Environment: MySQL 26.10.0 (Homebrew) on localhost with the root account and no password, backend started with `DB_USERNAME=root` and an empty `DB_PASSWORD`. The unit tests use mocked repositories. The Newman and scripted API runs hit the real database.
 
