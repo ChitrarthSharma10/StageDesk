@@ -19,6 +19,14 @@ StageDesk is a web application for managing venues, events, speakers, sessions a
 - Dashboard with totals, events per status and the next upcoming events.
 - Search and filters across the directories, a session timetable and a client-side CSV export of registrations.
 
+## Additional features
+
+These three features run in the frontend and require no API key or backend changes.
+
+- **Seat availability.** Dashboard cards, Events cards and table, event details and registration event options show “Almost full” from 80% and “Full” at capacity. The seat meters use the same thresholds. Full events remain selectable, and the server enforces the limit.
+- **Google Calendar.** Choose **Add to Google Calendar** on a timetable session or in the session list on an event or venue detail page. Review and save the draft in the new tab. The link preserves local wall-clock times and is hidden for cancelled events and incomplete times.
+- **Attendee PDFs.** Under **Registrations**, apply any event, status and search filters, then choose **Download PDF** beside **Export CSV**. The landscape roster includes matching cancelled registrations, page numbers and active, cancelled and total counts.
+
 ## Tech stack
 
 | Layer | Technology | Version (from the repo) |
