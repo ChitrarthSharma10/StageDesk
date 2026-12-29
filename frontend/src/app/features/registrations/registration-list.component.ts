@@ -1,3 +1,5 @@
+import { seatStatus } from '../../core/utils/seat-status';
+import { SeatMeterComponent } from '../../shared/components/seat-meter.component';
 import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -49,6 +51,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-registration-list',
   standalone: true,
   imports: [
+    SeatMeterComponent,
     RouterLink,
     ReactiveFormsModule,
     FilterBarComponent,
@@ -129,13 +132,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             </div>
           </div>
           <div style="width: 180px;">
-            <div class="sd-meter-track">
-              <div
-                class="sd-meter-fill"
-                [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                [style.width.%]="eventPct(ev)"
-              ></div>
-            </div>
+            <app-seat-meter [event]="ev" />
           </div>
         </div>
       }
@@ -340,7 +337,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
               <option [ngValue]="null">Select a published event…</option>
               @for (ev of publishedEvents(); track ev.eventId) {
                 <option [ngValue]="ev.eventId">
-                  {{ ev.eventName }} ({{ ev.availableSeats }} of {{ ev.eventCapacity }} seats left)
+                  {{ ev.eventName }} ({{ ev.availableSeats }} of {{ ev.eventCapacity }} seats left){{ seatSuffix(ev) }}
                 </option>
               }
             </select>
@@ -360,13 +357,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                     {{ ev.availableSeats }} / {{ ev.eventCapacity }} seats open
                   </span>
                 </div>
-                <div class="sd-meter-track">
-                  <div
-                    class="sd-meter-fill"
-                    [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                    [style.width.%]="eventPct(ev)"
-                  ></div>
-                </div>
+                <app-seat-meter [event]="ev" />
               </div>
             }
           </div>
@@ -646,9 +637,9 @@ export class RegistrationListComponent implements OnInit {
     this.syncAndLoad();
   }
 
-  eventPct(ev: EventResponse): number {
-    if (!ev.eventCapacity) return 0;
-    return Math.min(100, Math.round((ev.registeredCount / ev.eventCapacity) * 100));
+  seatSuffix(ev: EventResponse): string {
+    const { label } = seatStatus(ev.registeredCount, ev.eventCapacity);
+    return label ? ' (' + label + ')' : '';
   }
 
   exportCsv(): void {
