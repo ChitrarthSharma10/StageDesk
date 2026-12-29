@@ -1,3 +1,5 @@
+import { SeatMeterComponent } from './seat-meter.component';
+import { SeatTagComponent } from './seat-tag.component';
 import { DatePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -7,7 +9,7 @@ import { StatusBadgeComponent } from './status-badge.component';
 
 @Component({
   selector: 'app-event-card',
-  imports: [DatePipe, RouterLink, StatusBadgeComponent],
+  imports: [SeatMeterComponent, SeatTagComponent, DatePipe, RouterLink, StatusBadgeComponent],
   host: { class: 'sd-editorial-card' },
   template: `
     @let ev = event();
@@ -99,16 +101,11 @@ import { StatusBadgeComponent } from './status-badge.component';
       <span class="small sd-muted">{{ formatDateRange(ev.startDate, ev.endDate) }}</span>
       <div class="d-flex justify-content-between flex-wrap gap-1 small mt-auto pt-2 tabular-nums">
         <span>{{ ev.registeredCount }} / {{ ev.eventCapacity }} seats</span>
-        <strong>{{ ev.availableSeats ? ev.availableSeats + ' left' : 'Full' }}</strong>
+        <app-seat-tag [event]="ev"
+          ><strong>{{ ev.availableSeats }} left</strong></app-seat-tag
+        >
       </div>
-      <div class="sd-meter-track">
-        <div
-          class="sd-meter-fill"
-          [class.sd-meter-fill--full]="!ev.availableSeats"
-          [class.sd-meter-fill--warn]="ev.availableSeats > 0 && percent() >= 80"
-          [style.width.%]="percent()"
-        ></div>
-      </div>
+      <app-seat-meter [event]="ev" />
     </div>
   `,
   styles: `
@@ -152,9 +149,6 @@ export class EventCardComponent {
   readonly event = input.required<EventResponse>();
   readonly tracks = Array.from({ length: 12 }, (_, i) => i);
   readonly formatDateRange = formatDateRange;
-  readonly percent = computed(() =>
-    Math.min(100, Math.round((100 * this.event().registeredCount) / this.event().eventCapacity)),
-  );
   readonly theme = computed(() => {
     const type = this.event().eventType.trim().toLowerCase();
     return ['workshop', 'conference', 'festival'].includes(type) ? type : 'other';
