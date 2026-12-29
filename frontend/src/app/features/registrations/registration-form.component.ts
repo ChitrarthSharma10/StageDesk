@@ -1,3 +1,5 @@
+import { seatStatus } from '../../core/utils/seat-status';
+import { SeatMeterComponent } from '../../shared/components/seat-meter.component';
 import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -35,6 +37,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-registration-form',
   standalone: true,
   imports: [
+    SeatMeterComponent,
     ReactiveFormsModule,
     RouterLink,
     ApiErrorBannerComponent,
@@ -95,7 +98,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 <option [ngValue]="null">Select an event…</option>
                 @for (ev of events(); track ev.eventId) {
                   <option [ngValue]="ev.eventId">
-                    {{ ev.eventName }} ({{ ev.eventCode }}) · {{ ev.registeredCount }}/{{ ev.eventCapacity }} registered [{{ ev.eventStatus }}]
+                    {{ ev.eventName }} ({{ ev.eventCode }}) · {{ ev.registeredCount }}/{{ ev.eventCapacity }} registered [{{ ev.eventStatus }}]{{ seatSuffix(ev) }}
                   </option>
                 }
               </select>
@@ -122,13 +125,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                       }
                     </span>
                   </div>
-                  <div class="sd-meter-track">
-                    <div
-                      class="sd-meter-fill"
-                      [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                      [style.width.%]="eventPct(ev)"
-                    ></div>
-                  </div>
+                  <app-seat-meter [event]="ev" />
                 </div>
               }
             </div>
@@ -362,9 +359,9 @@ export class RegistrationFormComponent implements OnInit {
     });
   }
 
-  eventPct(ev: EventResponse): number {
-    if (!ev.eventCapacity) return 0;
-    return Math.min(100, Math.round((ev.registeredCount / ev.eventCapacity) * 100));
+  seatSuffix(ev: EventResponse): string {
+    const { label } = seatStatus(ev.registeredCount, ev.eventCapacity);
+    return label ? ' (' + label + ')' : '';
   }
 
   fieldError(name: string, label: string): string | null {
