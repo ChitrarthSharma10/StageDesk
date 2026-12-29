@@ -1,3 +1,6 @@
+import { seatStatus } from '../../core/utils/seat-status';
+import { SeatMeterComponent } from '../../shared/components/seat-meter.component';
+import { SeatTagComponent } from '../../shared/components/seat-tag.component';
 import { EventCardComponent } from '../../shared/components/event-card.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -26,6 +29,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   selector: 'app-event-list',
   standalone: true,
   imports: [
+    SeatMeterComponent,
+    SeatTagComponent,
     EventCardComponent,
     RouterLink,
     FilterBarComponent,
@@ -175,16 +180,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                   <td class="tabular-nums" style="min-width: 150px;">
                     <div class="d-flex justify-content-between small mb-1">
                       <span class="fw-medium">{{ ev.registeredCount }} / {{ ev.eventCapacity }}</span>
-                      <span class="sd-muted">{{ ev.availableSeats }} left</span>
+                      <app-seat-tag [event]="ev"><span class="sd-muted">{{ ev.availableSeats }} left</span></app-seat-tag>
                     </div>
-                    <div class="sd-meter-track">
-                      <div
-                        class="sd-meter-fill"
-                        [class.sd-meter-fill--full]="ev.availableSeats <= 0"
-                        [class.sd-meter-fill--warn]="ev.availableSeats > 0 && occupancyPct(ev) >= 80"
-                        [style.width.%]="occupancyPct(ev)"
-                      ></div>
-                    </div>
+                    <app-seat-meter [event]="ev" />
                   </td>
                   <td class="text-end text-nowrap">
                     <div class="d-inline-flex gap-1">
@@ -391,8 +389,7 @@ export class EventListComponent implements OnInit {
   }
 
   occupancyPct(ev: EventResponse): number {
-    if (!ev.eventCapacity || ev.eventCapacity <= 0) return 0;
-    return Math.min(100, Math.round((ev.registeredCount / ev.eventCapacity) * 100));
+    return seatStatus(ev.registeredCount, ev.eventCapacity).percent;
   }
 
   requestDelete(ev: EventResponse): void {
